@@ -234,6 +234,11 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
     });
     const res = await response.json();
     if (res.ok) {
+        // Track successful lead submission in GA4
+  if (typeof window !== "undefined" && typeof window.gtag === "function") {
+    window.gtag("event", "generate_lead");
+  }
+
   setSubmitted(true);
 
   requestAnimationFrame(() => {
@@ -269,7 +274,7 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className={`rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6 ${compact ? "" : "md:p-8"}`}
+      className={`rounded-2xl border border-border bg-card/95 p-4 shadow-card sm:p-6 ${compact ? "" : "md:p-8"}`}
     >
       <h3 className="font-display text-2xl tracking-wide">Get Your Free Quote</h3>
       <p className="mt-1 text-sm text-muted-foreground">
