@@ -14,6 +14,7 @@ const nav = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
@@ -29,7 +30,7 @@ export function SiteHeader() {
             <Link
               key={n.to}
               href={n.to}
-              className={`text-sm font-medium uppercase tracking-wide transition-colors hover:text-primary ${usePathname() === n.to ? "text-primary font-bold" : "text-muted-foreground"}`}
+              className={`text-sm font-medium uppercase tracking-wide transition-colors hover:text-primary ${pathname === n.to ? "text-primary font-bold" : "text-muted-foreground"}`}
               // className="text-sm font-medium uppercase tracking-wide text-muted-foreground transition-colors hover:text-primary"
             >
               {n.label}
@@ -38,7 +39,8 @@ export function SiteHeader() {
         </nav>
 
         <Link
-          href="/contact"
+          // href="/contact"
+          href="/quote"
           className="hidden items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition-all hover:bg-primary hover:text-primary-foreground md:flex"
         >
           <ClipboardCheck className="h-4 w-4" />
@@ -63,13 +65,14 @@ export function SiteHeader() {
                 href={n.to}
                 onClick={() => setOpen(false)}
                 // className="py-3 text-sm font-medium uppercase tracking-wide text-muted-foreground"
-                className={`py-3 text-sm font-medium uppercase tracking-wide transition-colors hover:text-primary ${usePathname() === n.to ? "text-primary font-bold" : "text-muted-foreground"}`}
+                className={`py-3 text-sm font-medium uppercase tracking-wide transition-colors hover:text-primary ${pathname === n.to ? "text-primary font-bold" : "text-muted-foreground"}`}
               >
                 {n.label}
               </Link>
             ))}
             <Link
-              href="/contact"
+            href="/quote"
+              // href="/contact"
               onClick={() => setOpen(false)}
               className="mt-2 flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
             >

@@ -48,7 +48,9 @@ export default function ContactPage() {
             </div>
             </Link>
           
-                <Link href="/" className="group flex items-start gap-5 rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/60">
+                {/* <Link href="/"  */}
+                 <Link href="/quote"
+                className="group flex items-start gap-5 rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/60">
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all group-hover:bg-primary group-hover:text-primary-foreground">
               <MessageSquare className="h-6 w-6" />
             </div>
