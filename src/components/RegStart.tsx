@@ -37,7 +37,10 @@ export function RegStart() {
           <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1" />
         </button>
       </div>
-      <p className="mt-3 text-base text-muted-foreground">Free quote. No obligation.</p>
+     <div className="mt-3 flex flex-col gap-1">
+        <p className="text-base text-muted-foreground">Free quote. No obligation.</p>
+        <p className="text-sm text-muted-foreground">✓ Vehicle data sourced from DVLA</p>
+      </div>
     </form>
   );
 }
