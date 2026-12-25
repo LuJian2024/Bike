@@ -66,7 +66,9 @@ export default function HowItWorks() {
             {/* <a href="tel:08001234567" className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 font-semibold text-primary-foreground transition-all hover:shadow-glow">
               <Phone className="h-4 w-4" /> 0800 123 4567
             </a> */}
-            <Link href="/contact" className="group inline-flex items-center gap-2 rounded-md border border-border bg-primary px-6 py-3 font-medium hover:border-primary">
+            {/* <Link href="/contact"  */}
+            <Link href="/quote"
+            className="group inline-flex items-center gap-2 rounded-md border border-border bg-primary px-6 py-3 font-medium hover:border-primary">
               Get a quote online
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>

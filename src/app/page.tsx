@@ -1,11 +1,15 @@
 "use client";
 import Link from "next/link";
-import { Wrench, ClipboardCheck, AlertTriangle, XCircle, Bike, Phone, Truck, PoundSterling, Clock, ArrowRight } from "lucide-react";
+import { Wrench, ClipboardCheck, AlertTriangle, XCircle, ShieldCheck, Bike, Phone, Truck, PoundSterling, Clock, ArrowRight } from "lucide-react";
 import Image from "next/image";
-import heroImg from "@/assets/hero-3.png";
+// import heroImg from "@/assets/hero-3.png";
+import heroImg from "@/assets/van.jpg";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { QuoteForm } from "@/components/QuoteForm";
+
+// import { QuoteForm } from "@/components/QuoteForm";
+// dodadeno
+import { RegStart } from "@/components/RegStart";
 
 export default function page() {
   return <Home />;
@@ -39,18 +43,29 @@ function Home() {
       <section className="relative overflow-hidden">
         <Image
           src={heroImg}
-          alt="Close-up of a rusty vintage motorcycle engine with chrome exhaust"
-          fill
+          alt="Cash For Bikes van and a recovery truck collecting a motorbike"
           priority
-          className="absolute inset-0 h-full w-full object-cover opacity-60"
+          // dodadeno izbrisano opacity 60
+          // className="absolute inset-0 h-full w-full object-cover"
+          // dodadeno
+          className="block aspect-video w-full object-cover lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[56%] lg:object-[72%_center]"
 />
-        <div
+        {/* <div
           className="absolute inset-0"
           style={{ backgroundImage: "var(--gradient-hero)" }}
-        />
-        <div className="absolute inset-0 bg-grid opacity-30" />
+        /> */}
+        {/* dodadeno */}
+          <div
+    className="absolute inset-y-0 left-[44%] hidden w-48 lg:block"
+    style={{ backgroundImage: "linear-gradient(90deg, var(--background) 0%, transparent 100%)" }}
+  />
 
-        <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 md:grid-cols-2 md:px-8 md:py-32">
+        {/* dodadeno izbrisan div */}
+        {/* <div className="absolute inset-0 bg-grid opacity-30" /> */}
+
+        {/* dodadeno celata leva strana i formularot se komentirani i zameneti so poednostavna varijanta */}
+
+        {/* <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 md:grid-cols-2 md:px-8 md:py-32">
           <div className="flex flex-col justify-center">
             <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium uppercase tracking-widest text-primary">
               <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
@@ -97,7 +112,51 @@ function Home() {
                <QuoteForm /> 
             </div>
           </div>
-        </div>
+        </div> */}
+
+        <div className="relative mx-auto max-w-7xl px-4 py-10 md:px-8  lg:py-24">
+  <div className="max-w-2xl lg:max-w-[40%]">
+    <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/50 bg-background/60 px-4 py-1.5 text-sm font-semibold uppercase tracking-widest text-primary">
+      <span className="h-2 w-2 rounded-full bg-primary" />
+      UK Nationwide · Free Collection
+    </div>
+    {/* <h1 className="mt-6 break-words font-display text-6xl leading-none tracking-tight sm:text-7xl md:text-8xl">
+      Scrap or Sell <br />
+      <span className="text-gradient-blue">Your Motorbike.</span>
+    </h1> */}
+    
+    <h1 className="mt-6 break-words font-display text-6xl leading-none tracking-tight sm:text-7xl">
+  Sell Your Scrap <br />
+  <span className="text-gradient-blue">Motorbike.</span>
+</h1>
+
+    <p className="mt-6 max-w-xl text-xl text-foreground sm:text-2xl">
+      Old, damaged or not running? We pay cash for any motorbike and collect it for free.
+    </p>
+
+    <div className="mt-8">
+      <RegStart />
+    </div>
+
+    <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+      {[
+        { icon: Clock, label: "Fast Payment" },
+        { icon: Truck, label: "Free Collection" },
+        { icon: ShieldCheck, label: "Any Condition" },
+      ].map((p) => (
+        <li key={p.label} className="flex items-center gap-2 text-base font-semibold uppercase tracking-wider text-foreground">
+          <p.icon className="h-6 w-6 shrink-0 text-primary" /> {p.label}
+        </li>
+      ))}
+    </ul>
+
+    <Link href="/how-it-works" className="group mt-8 inline-flex items-center gap-2 text-base font-medium uppercase tracking-widest text-foreground hover:text-primary">
+      How it works
+      <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+    </Link>
+  </div>
+</div>
+
       </section>
 
       {/* Highlight strip */}
@@ -177,7 +236,9 @@ function Home() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link
-              href="#quote-form"
+              // href="#quote-form"
+              // dodadeno
+              href="/quote"
               className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 font-semibold text-primary-foreground transition-all hover:shadow-glow"
             >
               <ClipboardCheck className="h-4 w-4" /> Get a Free Quote

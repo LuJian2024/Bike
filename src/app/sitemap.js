@@ -7,6 +7,12 @@ export default function sitemap() {
       priority: 1,
     },
     {
+      url: 'https://www.cashforbikes.co.uk/quote',
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
       url: 'https://www.cashforbikes.co.uk/about',
       lastModified: new Date(),
       changeFrequency: 'monthly',

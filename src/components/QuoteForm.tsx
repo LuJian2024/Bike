@@ -1,5 +1,5 @@
 "use client";
-import { useRef,useState } from "react";
+import { useEffect, useRef,useState } from "react";
 import { ArrowRight, Loader2, CheckCircle2, AlertCircle, ImagePlus, X } from "lucide-react";
 
 type Vehicle = {
@@ -43,6 +43,10 @@ type UploadedImage = {
   dataUrl: string; // base64 data URL for preview + payload
   sizeKb: number;
 };
+
+const labelClass = "mb-2 block text-base font-semibold text-foreground";
+const controlClass =
+  "h-14 w-full rounded-lg border-2 border-input bg-background px-4 text-lg text-foreground placeholder:text-muted-foreground/70 focus:border-primary-ink focus:outline-none focus:ring-2 focus:ring-primary/40";
 
 // Decode a file to a drawable source. createImageBitmap handles most formats
 // fast; fall back to <img> which lets Safari decode HEIC/HEIF from iPhones.
@@ -104,8 +108,10 @@ async function compressImage(file: File): Promise<UploadedImage> {
     decoded.close();
   }
 }
-export function QuoteForm({ compact = false }: { compact?: boolean }) {
-  const [reg, setReg] = useState("");
+// export function QuoteForm({ compact = false }: { compact?: boolean }) {
+//   const [reg, setReg] = useState("");
+export function QuoteForm({ compact = false, initialReg = "" }: { compact?: boolean; initialReg?: string }) {
+  const [reg, setReg] = useState(initialReg.toUpperCase());
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
@@ -133,7 +139,8 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
 
   const successRef = useRef<HTMLDivElement>(null);
 
-  async function handleLookup() {
+  // dodadeno: handleLookup prime value ednakvo na reg i dole se doadav value namesto reg
+  async function handleLookup(value = reg) {
     setLookupError(null);
     setVehicle(null);
     if (!reg.trim()) return;
@@ -142,7 +149,7 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
       const response = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ registrationNumber: reg }),
+        body: JSON.stringify({ registrationNumber: value }),
       });
       const res = await response.json();
       if (res.ok) setVehicle(res.vehicle);
@@ -153,6 +160,11 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
       setLookupLoading(false);
     }
   }
+
+  useEffect(() => {
+  if (initialReg.trim()) handleLookup(initialReg);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, []);
 
    async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -260,11 +272,16 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
     return (
      <div
   ref={successRef}
-  className="rounded-2xl border border-primary/40 bg-primary/10 p-4 text-center sm:p-6"
+  // className="rounded-2xl border border-primary/40 bg-primary/10 p-4 text-center sm:p-6"
+    className="surface-light rounded-2xl border-2 border-primary bg-card p-6 text-center shadow-card sm:p-10"
 >
-        <CheckCircle2 className="mx-auto h-10 w-10 text-primary" />
-        <h3 className="mt-3 font-display text-2xl text-primary">We have got your details!</h3>
-        <p className="mt-2 text-sm text-muted-foreground">
+        {/* <CheckCircle2 className="mx-auto h-10 w-10 text-primary" /> */}
+         <CheckCircle2 className="mx-auto h-14 w-14 text-primary-ink" />
+        {/* <h3 className="mt-3 font-display text-2xl text-primary"> */}
+        <h3 className="mt-4 font-display text-4xl text-foreground">
+          We have got your details!</h3>
+        {/* <p className="mt-2 text-sm text-muted-foreground"> */}
+        <p className="mt-3 text-lg text-muted-foreground">
           Someone from our team will contact you as soon as possible with a free, no-obligation quote.
         </p>
       </div>
@@ -274,18 +291,25 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className={`rounded-2xl border border-border bg-card/95 p-4 shadow-card sm:p-6 ${compact ? "" : "md:p-8"}`}
+      // className={`rounded-2xl border border-border bg-card/95 p-4 shadow-card sm:p-6 ${compact ? "" : "md:p-8"}`}
+      className={`surface-light rounded-2xl border border-border bg-card p-5 shadow-card sm:p-8`}
     >
-      <h3 className="font-display text-2xl tracking-wide">Get Your Free Quote</h3>
-      <p className="mt-1 text-sm text-muted-foreground">
+      {/* <h3 className="font-display text-2xl tracking-wide">Get Your Free Quote</h3> */}
+      <h3 className="font-display text-4xl tracking-wide text-foreground">Get Your Free Quote</h3>
+      {/* <p className="mt-1 text-sm text-muted-foreground"> */}
+        <p className="mt-2 text-lg text-muted-foreground">
         Enter your reg — we will fetch the bikes details automatically.
       </p>
 
-      <div className="mt-5 space-y-4">
+      {/* <div className="mt-5 space-y-4"> */}
+        <div className="mt-6 space-y-6">
         {/* Registration + lookup */}
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          {/* <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
             Registration *
+          </label> */}
+          <label className={labelClass}>
+               Registration *
           </label>
           <div className="flex gap-2">
             <input
@@ -297,30 +321,40 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
                 setLookupError(null);
               }}
               placeholder="AB12 CDE"
-              className="min-w-0 flex-1 rounded-md border border-input bg-background px-2 py-3 text-center font-display text-lg uppercase tracking-widest placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 sm:px-4 sm:text-2xl"
+              // className="min-w-0 flex-1 rounded-md border border-input bg-background px-2 py-3 text-center font-display text-lg uppercase tracking-widest placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 sm:px-4 sm:text-2xl"
+              className={`${controlClass} min-w-0 flex-1 text-center font-display uppercase tracking-widest text-2xl`}
             />
             <button
               type="button"
-              onClick={handleLookup}
+              // onClick={handleLookup}
+              // dodadeno za da ne se vrati klikot kako registracija
+              onClick={() => handleLookup()}
               disabled={lookupLoading || !reg.trim()}
-              className="group shrink-0 rounded-md bg-primary px-3 py-3 font-semibold text-primary-foreground transition-all hover:brightness-110 disabled:opacity-90 sm:px-4 sm:text-sm"
+              // className="group shrink-0 rounded-md bg-primary px-3 py-3 font-semibold text-primary-foreground transition-all hover:brightness-110 disabled:opacity-90 sm:px-4 sm:text-sm"
+              className="inline-flex h-14 shrink-0 items-center justify-center rounded-lg bg-primary px-5 text-lg font-bold text-primary-foreground hover:brightness-110 disabled:opacity-70"
             >
               {lookupLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Look up"}
             </button>
           </div>
           {lookupError && (
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-destructive">
-              <AlertCircle className="h-3.5 w-3.5" /> {lookupError}
+            // <p className="mt-2 flex items-center gap-1.5 text-xs text-destructive">
+            <p className="mt-2 flex items-center gap-2 text-base font-medium text-destructive">
+              {/* <AlertCircle className="h-3.5 w-3.5" />  */}
+              <AlertCircle className="h-5 w-5 shrink-0" />
+              {lookupError}
             </p>
           )}
         </div>
 
         {vehicle && (
-          <div className="rounded-md border border-primary/30 bg-primary/5 p-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">
+          // <div className="rounded-md border border-primary/30 bg-primary/5 p-4">
+          <div className="rounded-lg border-2 border-primary bg-primary/10 p-4">
+            {/* <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary"> */}
+            <p className="mb-2 text-base font-bold text-primary-ink">
               We found your bike
             </p>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+            {/* <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm"> */}
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-base">
               {vehicle.make && <Row label="Make" value={vehicle.make} />}
               {vehicle.yearOfManufacture && (
                 <Row label="Year" value={String(vehicle.yearOfManufacture)} />
@@ -342,7 +376,7 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
           onChange={setModel}
           placeholder="e.g. CBF125, GSX-R1000, Street Triple"
         />
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2">
           <Field
             label="Mileage *"
             required
@@ -351,14 +385,19 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
             placeholder="e.g. 12,450"
           />
           <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            {/* <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Condition *
-            </label>
+            </label> */}
+            <label className={labelClass}>
+    Condition *
+  </label>
             <select
               required
               value={condition}
               onChange={(e) => setCondition(e.target.value as (typeof CONDITIONS)[number])}
-              className="w-full rounded-md border border-input bg-background px-4 py-3 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 text-white appearance-none"
+              // className="w-full rounded-md border border-input bg-background px-4 py-3 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 text-white appearance-none"
+              // className={`${controlClass} appearance-none`}
+              className={`${controlClass}`}
             >
               <option value="">Select…</option>
               {CONDITIONS.map((c) => (
@@ -368,16 +407,21 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
           </div>
         </div>
 
-       <div className="grid gap-3 md:grid-cols-2">
+       <div className="grid gap-6 md:grid-cols-2">
   <div>
-    <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+    {/* <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+      When are you looking to sell? *
+    </label> */}
+    <label className={labelClass}>
       When are you looking to sell? *
     </label>
     <select
       required
       value={sellTiming}
       onChange={(e) => setSellTiming(e.target.value as (typeof SELL_TIMINGS)[number])}
-      className="w-full rounded-md border border-input bg-background px-4 py-3 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 text-white appearance-none"
+      // className="w-full rounded-md border border-input bg-background px-4 py-3 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 text-white appearance-none"
+      // className={`${controlClass} appearance-none`}
+      className={`${controlClass}`}
     >
       <option value="">Select…</option>
       {SELL_TIMINGS.map((t) => (
@@ -386,7 +430,10 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
     </select>
   </div>
   <div>
-    <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+    {/* <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+      How much are you looking for? *
+    </label> */}
+    <label className={labelClass}>
       How much are you looking for? *
     </label>
     <input
@@ -394,12 +441,13 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
       value={priceExpectation}
       onChange={(e) => setPriceExpectation(e.target.value)}
       placeholder="e.g. £2,500"
-      className="w-full rounded-md border border-input bg-background px-4 py-3 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 text-white"
+      // className="w-full rounded-md border border-input bg-background px-4 py-3 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 text-white"
+      className={controlClass}
     />
   </div>
 </div>
 
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2">
           <Field label="Your name *" required value={name} onChange={setName} />
           <Field label="Phone *" required type="tel" value={phone} onChange={setPhone} />
           <Field label="Email *" required type="email" value={email} onChange={setEmail} />
@@ -407,23 +455,30 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          {/* <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
             Anything we should know? (optional)
-          </label>
+          </label> */}
+          <label className={labelClass}>
+    Anything we should know? (optional)
+  </label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
             placeholder="Modifications, service history, damage…"
-            className="w-full rounded-md border border-input bg-background px-4 py-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+            // className="w-full rounded-md border border-input bg-background px-4 py-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className={`${controlClass} h-auto py-3`}
           />
         </div>
 
         {/* NEW: Слики (optional, до 5, max 3MB секоја) */}
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          {/* <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
             Photos (optional — up to {MAX_IMAGES}, max 1.5MB each)
-          </label>
+          </label> */}
+          <label className={labelClass}>
+    Photos (optional — up to {MAX_IMAGES}, max 1.5MB each)
+  </label>
 
           {imageBusy && (
   <p className="mb-2 text-xs text-muted-foreground">
@@ -460,8 +515,9 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
 
           {images.length < MAX_IMAGES && (
             // <label className="flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-input bg-background px-4 py-3 text-sm text-muted-foreground hover:border-primary hover:text-primary">
-            <label className="
-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-primary/40 bg-primary/5 px-4 py-3 text-sm text-primary transition-colors hover:border-primary hover:bg-primary/10 ">
+//             <label className="
+// flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-primary/40 bg-primary/5 px-4 py-3 text-sm text-primary transition-colors hover:border-primary hover:bg-primary/10 ">
+            <label className="flex h-16 cursor-pointer items-center justify-center gap-3 rounded-lg border-2 border-dashed border-primary-ink bg-primary/10 px-4 text-lg font-semibold text-primary-ink hover:bg-primary/20">
               <ImagePlus className="h-4 w-4" />
               <span>Add photos of your bike</span>
               <input
@@ -478,37 +534,44 @@ flex cursor-pointer items-center justify-center gap-2 rounded-md border border-d
           )}
 
           {imageError && (
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-destructive">
-              <AlertCircle className="h-3.5 w-3.5" /> {imageError}
+            // <p className="mt-2 flex items-center gap-1.5 text-xs text-destructive">
+            <p className="mt-2 flex items-center gap-2 text-base font-medium text-destructive">
+              {/* <AlertCircle className="h-3.5 w-3.5" />  */}
+              <AlertCircle className="h-5 w-5 shrink-0" />
+              {imageError}
             </p>
           )}
         </div>
 
         {submitError && (
-          <p className="flex items-center gap-1.5 text-xs text-destructive">
-            <AlertCircle className="h-3.5 w-3.5" /> {submitError}
+          // <p className="flex items-center gap-1.5 text-xs text-destructive">
+          <p className="flex items-center gap-2 text-base font-medium text-destructive">
+            <AlertCircle className="h-5 w-5 shrink-0" /> {submitError}
           </p>
         )}
 
         <button
           type="submit"
           disabled={submitting}
-          className="group flex w-full items-center justify-center gap-2 rounded-md bg-primary px-6 py-3 font-semibold text-primary-foreground transition-all hover:shadow-glow disabled:opacity-60"
+          // className="group flex w-full items-center justify-center gap-2 rounded-md bg-primary px-6 py-3 font-semibold text-primary-foreground transition-all hover:shadow-glow disabled:opacity-60"
+          className="group flex h-16 w-full items-center justify-center gap-3 rounded-lg bg-primary px-6 text-xl font-bold text-primary-foreground hover:brightness-110 disabled:opacity-60"
         >
           {submitting ? (
-            <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</>
+            <><Loader2 className="h-6 w-6 animate-spin" /> Sending…</>
           ) : (
-            <>Get My Quote <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></>
+            <>Get My Quote <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1" /></>
           )}
         </button>
 
-        <p className="mt-3 text-center text-xs text-neutral-400">
+        {/* <p className="mt-3 text-center text-xs text-neutral-400"> */}
+         <p className="mt-3 text-center text-base text-muted-foreground">
           By submitting you agree we may contact you about your motorbike. See our{" "}
          <a href="/privacy" className="underline">Privacy Policy</a>.
       </p>
 
 
-        <p className="text-center text-xs text-muted-foreground">
+        {/* <p className="text-center text-xs text-muted-foreground"> */}
+        <p className="text-center text-base text-muted-foreground">
           We will contact you as soon as possible — usually within 30 minutes.
         </p>
       </div>
@@ -520,7 +583,8 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <>
       <span className="text-muted-foreground">{label}</span>
-      <span className="text-right font-medium">{value}</span>
+      {/* <span className="text-right font-medium">{value}</span> */}
+      <span className="text-right font-semibold text-foreground">{value}</span>
     </>
   );
 }
@@ -537,7 +601,10 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+      {/* <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        {label}
+      </label> */}
+      <label className={labelClass}>
         {label}
       </label>
       <input
@@ -546,7 +613,8 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-md border border-input bg-background px-4 py-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+        // className="w-full rounded-md border border-input bg-background px-4 py-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+        className={controlClass}
       />
     </div>
   );
